@@ -1,5 +1,6 @@
 package ru.yandex.practicum.filmorate.storage.user;
 
+import ru.yandex.practicum.filmorate.dto.UserInsertDto;
 import ru.yandex.practicum.filmorate.model.User;
 
 import java.time.LocalDate;
@@ -16,11 +17,17 @@ public interface UserStorage {
 
     Optional<User> findUserByLogin(String login);
 
-    void addUser(User user);
+    Optional<User> addUser(UserInsertDto user);
 
-    void updateUser(Long userId, String newEmail, String newLogin, String newName, LocalDate newBirthDay);
+    Optional<User> updateUser(Long userId, String newEmail, String newLogin, String newName, LocalDate newBirthDay);
 
     void removeUser(Long userId);
 
-    long getNextId();
+    Collection<Long> findUserFriends(Long userId);
+
+    Collection<Long> findUsersCommonFriends(Long userId, Long otherUserId);
+
+    void addFriend(Long userId, Long friendId);
+
+    void removeFriend(Long userId, Long friendId);
 }

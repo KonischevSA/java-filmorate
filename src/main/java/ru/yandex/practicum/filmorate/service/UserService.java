@@ -1,84 +1,89 @@
 package ru.yandex.practicum.filmorate.service;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+import ru.yandex.practicum.filmorate.dto.UserDto;
+import ru.yandex.practicum.filmorate.dto.UserInsertDto;
 import ru.yandex.practicum.filmorate.exceptions.DuplicatedDataException;
 import ru.yandex.practicum.filmorate.exceptions.NotFoundException;
+import ru.yandex.practicum.filmorate.mapper.UserMapper;
 import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.model.UserUpdateDto;
+import ru.yandex.practicum.filmorate.dto.UserUpdateDto;
 import ru.yandex.practicum.filmorate.storage.user.UserStorage;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.*;
 
 @Service
 @Slf4j
 public class UserService {
     private final UserStorage userStorage;
 
-    public UserService(UserStorage userStorage) {
+    public UserService(@Qualifier("dbUserStorage") UserStorage userStorage) {
         this.userStorage = userStorage;
     }
 
-    public Collection<User> findAllUsers() {
-        return userStorage.findAllUsers();
+    public Collection<UserDto> findAllUsers() {
+        Collection<UserDto> usersDto = new HashSet<>();
+
+        for (User user : userStorage.findAllUsers()) {
+            UserDto userDto = UserMapper.mapUserToUserDto(user);
+            userDto.setFriends(new HashSet<>(userStorage.findUserFriends(user.getId())));
+            usersDto.add(userDto);
+        }
+
+        return usersDto.stream().sorted((o1, o2) -> Math.toIntExact(o1.getId() - o2.getId())).toList();
     }
 
-    public User findUserById(Long id) {
-        Optional<User> user = userStorage.findUserById(id);
+    public UserDto findUserById(Long userId) {
+        Optional<User> user = userStorage.findUserById(userId);
 
         if (user.isEmpty()) {
-            log.warn("Пользователь с id = {} не найден.", id);
-            throw new NotFoundException("Пользователь с id = " + id + " не найден.");
+            log.warn("Пользователь с id = {} не найден.", userId);
+            throw new NotFoundException("Пользователь с id = " + userId + " не найден.");
         }
 
-        return user.get();
+        UserDto userDto = UserMapper.mapUserToUserDto(user.get());
+        userDto.setFriends(new HashSet<>(userStorage.findUserFriends(userId)));
+
+        return userDto;
     }
 
-    public User create(User user) {
+    public UserDto create(UserInsertDto newUser) {
 
-        log.info("Получен запрос на создание пользователя:\n{}", user.toString());
+        log.info("Получен запрос на создание пользователя:\n{}", newUser);
 
-        if (user.getId() != null) {
-            log.info("Получено непустое значение поле id = {}. При добавлении нового пользователя оно будет проигнорировано.", user.getId());
+        if (userStorage.findUserByEmail(newUser.getEmail()).isPresent()) {
+            log.warn("Значение поля email \"{}\" уже используется.", newUser.getEmail());
+            throw new DuplicatedDataException("Значение поля email " + newUser.getEmail() + " уже используется.");
         }
 
-        Optional<User> tmpUser = userStorage.findUserByEmail(user.getEmail());
-        if (tmpUser.isPresent()) {
-            log.warn("Значение поля email \"{}\" уже используется.", user.getEmail());
-            throw new DuplicatedDataException("Значение поля email " + user.getEmail() + " уже используется.");
+        if (userStorage.findUserByLogin(newUser.getLogin()).isPresent()) {
+            log.warn("Значение поля login \"{}\" уже используется.", newUser.getLogin());
+            throw new DuplicatedDataException("Значение поля login " + newUser.getLogin() + " уже используется.");
         }
 
-        tmpUser = userStorage.findUserByLogin(user.getLogin());
-        if (tmpUser.isPresent()) {
-            log.warn("Значение поля login \"{}\" уже используется.", user.getLogin());
-            throw new DuplicatedDataException("Значение поля login " + user.getLogin() + " уже используется.");
-        }
-
-        if (user.getName() == null || user.getName().isBlank()) {
-            user.setName(user.getLogin());
+        if (newUser.getName() == null || newUser.getName().isBlank()) {
+            newUser.setName(newUser.getLogin());
             log.warn("Отсутствует значение поля name. Вместо него использовано значение поля login.");
         }
 
-        user.setId(userStorage.getNextId());
-        userStorage.addUser(user);
+        Optional<User> user = userStorage.addUser(newUser);
+        UserDto userDto = UserMapper.mapUserToUserDto(user.get());
+        userDto.setFriends(new HashSet<>(userStorage.findUserFriends(user.get().getId())));
 
-        log.info("Добавлен новый пользователь:\n{}", user);
+        log.info("Добавлен новый пользователь:\n{}", newUser);
 
-        return user;
+        return userDto;
     }
 
-    public User update(UserUpdateDto userUpdateDto) {
+    public UserDto update(UserUpdateDto userUpdateDto) {
 
         log.info("Получен запрос на обновление информации о пользователе:\n{}", userUpdateDto);
 
-        //Получили пользователя с id из запроса на обновление
         Optional<User> user = userStorage.findUserById(userUpdateDto.getId());
-        log.info("user \n{}", user);
+
         if (user.isPresent()) {
 
             User oldUser = user.get();
@@ -93,7 +98,7 @@ public class UserService {
             if (userUpdateDto.getEmail() != null && !userUpdateDto.getEmail().isBlank() && !oldUser.getEmail().equals(userUpdateDto.getEmail())) {
 
                 tmpUser = userStorage.findUserByEmail(userUpdateDto.getEmail());
-                //Пропустил отрицание во втором условии
+
                 if (tmpUser.isPresent() && !tmpUser.get().getId().equals(userUpdateDto.getId())) {
                     log.warn("Значение поля email \"{}\" уже используется.", userUpdateDto.getEmail());
                     throw new DuplicatedDataException("Значение поля email " + userUpdateDto.getEmail() + " уже используется.");
@@ -102,7 +107,7 @@ public class UserService {
                 }
             }
             if (userUpdateDto.getLogin() != null && !userUpdateDto.getLogin().isBlank() && !oldUser.getLogin().equals(userUpdateDto.getLogin())) {
-                //Поменял user на tmpUser, что бы было универсально. Работают оба варианта.
+
                 tmpUser = userStorage.findUserByLogin(userUpdateDto.getLogin());
 
                 if (tmpUser.isPresent() && !tmpUser.get().getId().equals(userUpdateDto.getId())) {
@@ -124,105 +129,130 @@ public class UserService {
                 newBirthDay = userUpdateDto.getBirthday();
             }
 
-            userStorage.updateUser(oldUser.getId(), newEmail, newLogin, newName, newBirthDay);
+            Optional<User> updatedUser = userStorage.updateUser(oldUser.getId(), newEmail, newLogin, newName, newBirthDay);
+            log.info("Обновленный пользователь \n{}", updatedUser);
 
-            log.info("Обновленный пользователь \n{}", oldUser);
+            UserDto userDto = UserMapper.mapUserToUserDto(updatedUser.get());
+            userDto.setFriends(new HashSet<>(userStorage.findUserFriends(updatedUser.get().getId())));
 
-            return oldUser;
+
+            return userDto;
         }
 
         log.warn("Пользователь с id = {} не найден.", userUpdateDto.getId());
         throw new NotFoundException("Пользователь с id = " + userUpdateDto.getId() + " не найден.");
     }
 
-    public User addFriend(Long id, Long friendId) {
+    public UserDto addFriend(Long userId, Long friendId) {
 
-        if (Objects.equals(id, friendId)) {
+        if (Objects.equals(userId, friendId)) {
             log.warn("id пользователя не должно совпадать с id добавляемого друга");
             throw new DuplicatedDataException("id пользователя не должно совпадать с id добавляемого друга");
         }
 
-        Optional<User> user = userStorage.findUserById(id);
+        Optional<User> user = userStorage.findUserById(userId);
         Optional<User> friend = userStorage.findUserById(friendId);
 
-        if (user.isPresent()) {
-            if (friend.isPresent()) {
-                user.get().getFriends().add(friendId);
-                friend.get().getFriends().add(id);
-            } else {
-                log.warn("Пользователь с id = {} не найден.", friendId);
-                throw new NotFoundException("Пользователь с id = " + friendId + " не найден.");
-            }
-        } else {
-            log.warn("Пользователь с id = {} не найден.", id);
-            throw new NotFoundException("Пользователь с id = " + id + " не найден.");
+        if (user.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", userId);
+            throw new NotFoundException("Пользователь с id = " + userId + " не найден.");
         }
 
-        return user.get();
+        if (friend.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", friendId);
+            throw new NotFoundException("Пользователь с id = " + friendId + " не найден.");
+        }
+
+        userStorage.addFriend(userId, friendId);
+        user = userStorage.findUserById(userId);
+
+        UserDto userDto = UserMapper.mapUserToUserDto(user.get());
+        userDto.setFriends(new HashSet<>(userStorage.findUserFriends(userId)));
+
+        return userDto;
     }
 
-    public User removeFriend(Long id, Long friendId) {
+    public UserDto removeFriend(Long userId, Long friendId) {
 
-        if (Objects.equals(id, friendId)) {
+        if (Objects.equals(userId, friendId)) {
             log.warn("id пользователя не должно совпадать с id удаляемого друга");
             throw new DuplicatedDataException("id пользователя не должно совпадать с id удаляемого друга");
         }
 
-        Optional<User> user = userStorage.findUserById(id);
+        Optional<User> user = userStorage.findUserById(userId);
         Optional<User> friend = userStorage.findUserById(friendId);
 
+        if (user.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", userId);
+            throw new NotFoundException("Пользователь с id = " + userId + " не найден.");
+        }
+
+        if (friend.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", friendId);
+            throw new NotFoundException("Пользователь с id = " + friendId + " не найден.");
+        }
+
+        userStorage.removeFriend(userId, friendId);
+        user = userStorage.findUserById(userId);
+
+        UserDto userDto = UserMapper.mapUserToUserDto(user.get());
+        userDto.setFriends(new HashSet<>(userStorage.findUserFriends(userId)));
+
+        return userDto;
+    }
+
+    public Collection<UserDto> findUserFriends(Long userId) {
+        Optional<User> user = userStorage.findUserById(userId);
+        Collection<UserDto> userFriends = new HashSet<>();
+
         if (user.isPresent()) {
-            if (friend.isPresent()) {
-                user.get().getFriends().remove(friendId);
-                friend.get().getFriends().remove(id);
-            } else {
-                log.warn("Пользователь с id = {} не найден.", friendId);
-                throw new NotFoundException("Пользователь с id = " + friendId + " не найден.");
+
+            for (Long friendId : userStorage.findUserFriends(userId)) {
+                Optional<User> friend = userStorage.findUserById(friendId);
+                if (friend.isPresent()) {
+                    UserDto userDtoFriend = UserMapper.mapUserToUserDto(friend.get());
+                    userDtoFriend.setFriends(new HashSet<>(userStorage.findUserFriends(userId)));
+                    userFriends.add(userDtoFriend);
+                }
             }
+            return userFriends;
+
         } else {
-            log.warn("Пользователь с id = {} не найден.", id);
-            throw new NotFoundException("Пользователь с id = " + id + " не найден.");
-        }
-
-        return user.get();
-    }
-
-    public Collection<User> findUserFriends(Long id) {
-        Optional<User> user = userStorage.findUserById(id);
-
-        if (user.isPresent()) {
-            return user.get().getFriends().stream()
-                    .map(friendId -> userStorage.findUserById(friendId).get())
-                    .collect(Collectors.toCollection(ArrayList::new));
-        } else {
-            log.warn("Пользователь с id = {} не найден.", id);
-            throw new NotFoundException("Пользователь с id = " + id + " не найден.");
+            log.warn("Пользователь с id = {} не найден.", userId);
+            throw new NotFoundException("Пользователь с id = " + userId + " не найден.");
         }
     }
 
-    public Collection<User> findUsersCommonFriends(Long id, Long otherId) {
-        if (Objects.equals(id, otherId)) {
+    public Collection<UserDto> findUsersCommonFriends(Long userId, Long otherUserId) {
+        if (Objects.equals(userId, otherUserId)) {
             log.warn("id пользователя не должно совпадать с id другого пользователя");
             throw new DuplicatedDataException("id пользователя не должно совпадать с id другого пользователя");
         }
 
-        Optional<User> user = userStorage.findUserById(id);
-        Optional<User> otherUser = userStorage.findUserById(otherId);
+        Optional<User> user = userStorage.findUserById(userId);
+        Optional<User> otherUser = userStorage.findUserById(otherUserId);
 
-        if (user.isPresent()) {
-            if (otherUser.isPresent()) {
-                return user.get().getFriends().stream()
-                        .filter(otherUser.get().getFriends()::contains)
-                        .map(userId -> userStorage.findUserById(userId).get())
-                        .collect(Collectors.toCollection(ArrayList::new));
-            } else {
-                log.warn("Пользователь с id = {} не найден.", otherId);
-                throw new NotFoundException("Пользователь с id = " + otherId + " не найден.");
-            }
-        } else {
-            log.warn("Пользователь с id = {} не найден.", id);
-            throw new NotFoundException("Пользователь с id = " + id + " не найден.");
+        if (user.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", userId);
+            throw new NotFoundException("Пользователь с id = " + userId + " не найден.");
         }
+
+        if (otherUser.isEmpty()) {
+            log.warn("Пользователь с id = {} не найден.", otherUserId);
+            throw new NotFoundException("Пользователь с id = " + otherUserId + " не найден.");
+        }
+
+        Collection<UserDto> commonFriends = new HashSet<>();
+        for (Long friendId : userStorage.findUsersCommonFriends(userId, otherUserId)) {
+            Optional<User> friend = userStorage.findUserById(friendId);
+            if (friend.isPresent()) {
+                UserDto userDtoFriend = UserMapper.mapUserToUserDto(friend.get());
+                userDtoFriend.setFriends(new HashSet<>(userStorage.findUserFriends(friendId)));
+                commonFriends.add(userDtoFriend);
+            }
+        }
+
+        return commonFriends;
     }
 
     public void removeUser(Long id) {
@@ -231,7 +261,6 @@ public class UserService {
         if (user.isPresent()) {
             log.info("Удаление пользователя: \n{}", user.get());
 
-            userStorage.findAllUsers().forEach(u -> u.getFriends().remove(id));
             userStorage.removeUser(id);
         } else {
             log.warn("Пользователь с id = {} не найден.", id);

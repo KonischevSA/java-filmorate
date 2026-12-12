@@ -4,8 +4,9 @@ import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.filmorate.model.User;
-import ru.yandex.practicum.filmorate.model.UserUpdateDto;
+import ru.yandex.practicum.filmorate.dto.UserDto;
+import ru.yandex.practicum.filmorate.dto.UserInsertDto;
+import ru.yandex.practicum.filmorate.dto.UserUpdateDto;
 import ru.yandex.practicum.filmorate.service.UserService;
 
 import java.util.*;
@@ -22,42 +23,42 @@ public class UserController {
     }
 
     @GetMapping
-    public Collection<User> findAllUsers() {
+    public Collection<UserDto> findAllUsers() {
         return userService.findAllUsers();
     }
 
     @GetMapping("/{id}")
-    public User findUserById(@Valid @PathVariable Long id) {
+    public UserDto findUserById(@Valid @PathVariable Long id) {
         return userService.findUserById(id);
     }
 
     @GetMapping("/{id}/friends")
-    public Collection<User> findUserFriends(@Valid @PathVariable Long id) {
+    public Collection<UserDto> findUserFriends(@Valid @PathVariable Long id) {
         return userService.findUserFriends(id);
     }
 
     @GetMapping("/{id}/friends/common/{otherId}")
-    public Collection<User> findUsersCommonFriends(@Valid @PathVariable Long id, @Valid @PathVariable Long otherId) {
+    public Collection<UserDto> findUsersCommonFriends(@Valid @PathVariable Long id, @Valid @PathVariable Long otherId) {
         return userService.findUsersCommonFriends(id, otherId);
     }
 
     @PostMapping
-    public User create(@Valid @RequestBody User user) {
-        return userService.create(user);
+    public UserDto create(@Valid @RequestBody UserInsertDto newUser) {
+        return userService.create(newUser);
     }
 
     @PutMapping
-    public User update(@Valid @RequestBody UserUpdateDto userUpdateDto) {
+    public UserDto update(@Valid @RequestBody UserUpdateDto userUpdateDto) {
         return userService.update(userUpdateDto);
     }
 
     @PutMapping("/{id}/friends/{friendId}")
-    public User addFriend(@Valid @PathVariable Long id, @Valid @PathVariable Long friendId) {
+    public UserDto addFriend(@Valid @PathVariable Long id, @Valid @PathVariable Long friendId) {
         return userService.addFriend(id, friendId);
     }
 
     @DeleteMapping("/{id}/friends/{friendId}")
-    public User removeFriend(@Valid @PathVariable Long id, @Valid @PathVariable Long friendId) {
+    public UserDto removeFriend(@Valid @PathVariable Long id, @Valid @PathVariable Long friendId) {
         return userService.removeFriend(id, friendId);
     }
 

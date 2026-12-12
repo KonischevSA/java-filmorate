@@ -1,10 +1,12 @@
-package ru.yandex.practicum.filmorate.model;
+package ru.yandex.practicum.filmorate.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import ru.yandex.practicum.filmorate.customAnnotations.MatchDate;
+import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.model.Rating;
 
 import java.time.LocalDate;
 
@@ -20,4 +22,5 @@ public class FilmUpdateDto {
     private LocalDate releaseDate;
     @Positive(message = "Поле duration должно быть положительным целым числом.")
     private Integer duration;
+    private Rating mpa;
 }
