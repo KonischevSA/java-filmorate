@@ -5,9 +5,7 @@ import lombok.Data;
 import ru.yandex.practicum.filmorate.customAnnotations.MatchDate;
 
 import java.time.LocalDate;
-import java.util.HashSet;
 import java.util.Objects;
-import java.util.Set;
 
 @Data
 public class Film {
@@ -25,8 +23,6 @@ public class Film {
     @NotNull
     @Positive(message = "Поле duration должно быть положительным целым числом.")
     private Integer duration;
-
-    private Set<Long> likes = new HashSet<>();
 
     @Override
     public boolean equals(Object o) {

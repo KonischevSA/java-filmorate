@@ -1,6 +1,9 @@
 package ru.yandex.practicum.filmorate.storage.film;
 
 import ru.yandex.practicum.filmorate.model.Film;
+import ru.yandex.practicum.filmorate.dto.FilmInsertDto;
+import ru.yandex.practicum.filmorate.model.Genre;
+import ru.yandex.practicum.filmorate.model.Rating;
 
 import java.time.LocalDate;
 import java.util.Collection;
@@ -14,15 +17,21 @@ public interface FilmStorage {
 
     Optional<Film> findFilmByFields(String name, String description, LocalDate releaseDate, Integer duration);
 
-    boolean checkDuplicate(Film film);
+    Optional<Film> addFilm(FilmInsertDto film);
 
-    void addFilm(Film film);
-
-    void updateFilm(Long filmId, String newName, String newDescription, LocalDate newReleaseDate, Integer newDuration);
+    Optional<Film> updateFilm(Long filmId, String newName, String newDescription, LocalDate newReleaseDate, Integer newDuration, Long ratingId);
 
     void removeFilm(Long filmId);
 
-    long getNextId();
-
     Collection<Film> findPopularFilms(int count);
+
+    Collection<Genre> findFilmGenres(Long filmId);
+
+    Rating findFilmRating(Long filmId);
+
+    Collection<Long> findFilmLikes(Long filmId);
+
+    void saveFilmLikes(Long filmId, Long userId);
+
+    void removeFilmLikes(Long filmId, Long userId);
 }
