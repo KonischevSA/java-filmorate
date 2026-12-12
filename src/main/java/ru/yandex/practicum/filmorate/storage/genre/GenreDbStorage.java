@@ -26,23 +26,23 @@ public class GenreDbStorage implements GenreStorage {
 
     @Override
     public Collection<Genre> findAllGenres() {
-        String find_genres_query = "select " +
+        String findGenresQuery = "select " +
                 "* " +
                 "from genres g";
 
-        return jdbc.query(find_genres_query, genreMapper);
+        return jdbc.query(findGenresQuery, genreMapper);
     }
 
     @Override
     public Optional<Genre> findGenreById(Long id) {
 
-        String find_genre_by_id_query = "select " +
+        String findGenreByIdQuery = "select " +
                 "* " +
                 "from genres g " +
                 "where g.id = ?";
 
         try {
-            Genre genre = jdbc.queryForObject(find_genre_by_id_query, genreMapper, id);
+            Genre genre = jdbc.queryForObject(findGenreByIdQuery, genreMapper, id);
             return Optional.ofNullable(genre);
         } catch (EmptyResultDataAccessException ignored) {
             return Optional.empty();

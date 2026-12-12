@@ -89,14 +89,14 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test2@mail.ru");
         userInsertDto.setLogin("login2");
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
         Collection<User> users = userStorage.findAllUsers();
 
@@ -104,7 +104,7 @@ public class FilmorateApplicationTests {
                 .isNotEmpty()
                 .hasSize(2)
                 .extracting(User::getId)
-                .containsExactlyInAnyOrder(createdUser_1.get().getId(), createdUser_2.get().getId());
+                .containsExactlyInAnyOrder(createdUser1.get().getId(), createdUser2.get().getId());
     }
 
     @Test
@@ -156,23 +156,23 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test2@mail.ru");
         userInsertDto.setLogin("login2");
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
-        userStorage.addFriend(createdUser_1.get().getId(), createdUser_2.get().getId());
+        userStorage.addFriend(createdUser1.get().getId(), createdUser2.get().getId());
 
-        Collection<Long> friends = userStorage.findUserFriends(createdUser_1.get().getId());
+        Collection<Long> friends = userStorage.findUserFriends(createdUser1.get().getId());
 
         assertThat(friends)
                 .isNotEmpty()
                 .hasSize(1)
-                .containsExactlyInAnyOrder(createdUser_2.get().getId());
+                .containsExactlyInAnyOrder(createdUser2.get().getId());
     }
 
     @Test
@@ -184,31 +184,31 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test2@mail.ru");
         userInsertDto.setLogin("login2");
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test3@mail.ru");
         userInsertDto.setLogin("login3");
         userInsertDto.setName("name3");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_3 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser3 = userStorage.addUser(userInsertDto);
 
-        userStorage.addFriend(createdUser_1.get().getId(), createdUser_2.get().getId());
-        userStorage.addFriend(createdUser_3.get().getId(), createdUser_2.get().getId());
+        userStorage.addFriend(createdUser1.get().getId(), createdUser2.get().getId());
+        userStorage.addFriend(createdUser3.get().getId(), createdUser2.get().getId());
 
-        Collection<Long> friends = userStorage.findUsersCommonFriends(createdUser_1.get().getId(), createdUser_3.get().getId());
+        Collection<Long> friends = userStorage.findUsersCommonFriends(createdUser1.get().getId(), createdUser3.get().getId());
 
         assertThat(friends)
                 .isNotEmpty()
                 .hasSize(1)
-                .containsExactlyInAnyOrder(createdUser_2.get().getId());
+                .containsExactlyInAnyOrder(createdUser2.get().getId());
     }
 
     @Test
@@ -220,14 +220,14 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test2@mail.ru");
         userInsertDto.setLogin("login2");
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
         userInsertDto.setEmail("test3@mail.ru");
         userInsertDto.setLogin("login3");
@@ -236,16 +236,16 @@ public class FilmorateApplicationTests {
 
         Optional<User> createdUser_3 = userStorage.addUser(userInsertDto);
 
-        userStorage.addFriend(createdUser_1.get().getId(), createdUser_2.get().getId());
-        userStorage.addFriend(createdUser_1.get().getId(), createdUser_3.get().getId());
-        userStorage.removeFriend(createdUser_1.get().getId(), createdUser_3.get().getId());
+        userStorage.addFriend(createdUser1.get().getId(), createdUser2.get().getId());
+        userStorage.addFriend(createdUser1.get().getId(), createdUser_3.get().getId());
+        userStorage.removeFriend(createdUser1.get().getId(), createdUser_3.get().getId());
 
-        Collection<Long> friends = userStorage.findUserFriends(createdUser_1.get().getId());
+        Collection<Long> friends = userStorage.findUserFriends(createdUser1.get().getId());
 
         assertThat(friends)
                 .isNotEmpty()
                 .hasSize(1)
-                .containsExactlyInAnyOrder(createdUser_2.get().getId());
+                .containsExactlyInAnyOrder(createdUser2.get().getId());
     }
 
     @Test
@@ -313,7 +313,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(1);
         filmInsertDto.setMpa(ratingStorage.findRatingById(1L).get());
 
-        Optional<Film> createdFilm_1 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm1 = filmStorage.addFilm(filmInsertDto);
 
         filmInsertDto = new FilmInsertDto();
         filmInsertDto.setName("film2");
@@ -322,7 +322,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(2);
         filmInsertDto.setMpa(ratingStorage.findRatingById(2L).get());
 
-        Optional<Film> createdFilm_2 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm2 = filmStorage.addFilm(filmInsertDto);
 
         Collection<Film> films = filmStorage.findALlFilms();
 
@@ -330,7 +330,7 @@ public class FilmorateApplicationTests {
                 .isNotEmpty()
                 .hasSize(2)
                 .extracting(Film::getId)
-                .containsExactlyInAnyOrder(createdFilm_1.get().getId(), createdFilm_2.get().getId());
+                .containsExactlyInAnyOrder(createdFilm1.get().getId(), createdFilm2.get().getId());
     }
 
     @Test
@@ -392,7 +392,7 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto = new UserInsertDto();
         userInsertDto.setEmail("test2@mail.ru");
@@ -400,11 +400,11 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
-        filmStorage.saveFilmLikes(createdFilm.get().getId(), createdUser_1.get().getId());
-        filmStorage.saveFilmLikes(createdFilm.get().getId(), createdUser_2.get().getId());
-        filmStorage.removeFilmLikes(createdFilm.get().getId(), createdUser_2.get().getId());
+        filmStorage.saveFilmLikes(createdFilm.get().getId(), createdUser1.get().getId());
+        filmStorage.saveFilmLikes(createdFilm.get().getId(), createdUser2.get().getId());
+        filmStorage.removeFilmLikes(createdFilm.get().getId(), createdUser2.get().getId());
 
         Optional<Film> optionalFilm = filmStorage.findFilmById(createdFilm.get().getId());
 
@@ -421,7 +421,7 @@ public class FilmorateApplicationTests {
         assertThat(likes)
                 .isNotEmpty()
                 .hasSize(1)
-                .containsExactlyInAnyOrder(createdUser_1.get().getId());
+                .containsExactlyInAnyOrder(createdUser1.get().getId());
 
     }
 
@@ -438,9 +438,9 @@ public class FilmorateApplicationTests {
 
         Optional<Film> createdFilm = filmStorage.addFilm(filmInsertDto);
 
-        Optional<Film> updatedlFilm = filmStorage.updateFilm(createdFilm.get().getId(), "new name", null, null, null, null);
+        Optional<Film> updatedFilm = filmStorage.updateFilm(createdFilm.get().getId(), "new name", null, null, null, null);
 
-        assertThat(updatedlFilm)
+        assertThat(updatedFilm)
                 .isPresent()
                 .hasValueSatisfying(film -> {
                     assertThat(film).hasFieldOrPropertyWithValue("id", createdFilm.get().getId());
@@ -459,7 +459,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(1);
         filmInsertDto.setMpa(ratingStorage.findRatingById(1L).get());
 
-        Optional<Film> createdFilm_1 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm1 = filmStorage.addFilm(filmInsertDto);
 
         filmInsertDto = new FilmInsertDto();
         filmInsertDto.setName("film2");
@@ -468,9 +468,9 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(2);
         filmInsertDto.setMpa(ratingStorage.findRatingById(2L).get());
 
-        Optional<Film> createdFilm_2 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm2 = filmStorage.addFilm(filmInsertDto);
 
-        filmStorage.removeFilm(createdFilm_2.get().getId());
+        filmStorage.removeFilm(createdFilm2.get().getId());
 
         Collection<Film> films = filmStorage.findALlFilms();
 
@@ -478,7 +478,7 @@ public class FilmorateApplicationTests {
                 .isNotEmpty()
                 .hasSize(1)
                 .extracting(Film::getId)
-                .containsExactlyInAnyOrder(createdFilm_1.get().getId());
+                .containsExactlyInAnyOrder(createdFilm1.get().getId());
     }
 
     @Test
@@ -491,7 +491,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(1);
         filmInsertDto.setMpa(ratingStorage.findRatingById(1L).get());
 
-        Optional<Film> createdFilm_1 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm1 = filmStorage.addFilm(filmInsertDto);
 
         filmInsertDto = new FilmInsertDto();
         filmInsertDto.setName("film2");
@@ -500,7 +500,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(2);
         filmInsertDto.setMpa(ratingStorage.findRatingById(2L).get());
 
-        Optional<Film> createdFilm_2 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm2 = filmStorage.addFilm(filmInsertDto);
 
         filmInsertDto = new FilmInsertDto();
         filmInsertDto.setName("film3");
@@ -517,7 +517,7 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name1");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_1 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser1 = userStorage.addUser(userInsertDto);
 
         userInsertDto = new UserInsertDto();
         userInsertDto.setEmail("test2@mail.ru");
@@ -525,15 +525,15 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name2");
         userInsertDto.setBirthday(LocalDate.now().minusDays(2));
 
-        Optional<User> createdUser_2 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser2 = userStorage.addUser(userInsertDto);
 
-        filmStorage.saveFilmLikes(createdFilm_1.get().getId(), createdUser_1.get().getId());
-        filmStorage.saveFilmLikes(createdFilm_1.get().getId(), createdUser_2.get().getId());
+        filmStorage.saveFilmLikes(createdFilm1.get().getId(), createdUser1.get().getId());
+        filmStorage.saveFilmLikes(createdFilm1.get().getId(), createdUser2.get().getId());
 
-        filmStorage.saveFilmLikes(createdFilm_2.get().getId(), createdUser_1.get().getId());
-        filmStorage.saveFilmLikes(createdFilm_2.get().getId(), createdUser_2.get().getId());
+        filmStorage.saveFilmLikes(createdFilm2.get().getId(), createdUser1.get().getId());
+        filmStorage.saveFilmLikes(createdFilm2.get().getId(), createdUser2.get().getId());
 
-        filmStorage.saveFilmLikes(createdFilm_3.get().getId(), createdUser_2.get().getId());
+        filmStorage.saveFilmLikes(createdFilm_3.get().getId(), createdUser2.get().getId());
 
         Collection<Film> films = filmStorage.findPopularFilms(2);
 
@@ -541,7 +541,7 @@ public class FilmorateApplicationTests {
                 .isNotEmpty()
                 .hasSize(2)
                 .extracting(Film::getId)
-                .containsExactlyInAnyOrder(createdFilm_1.get().getId(), createdFilm_2.get().getId());
+                .containsExactlyInAnyOrder(createdFilm1.get().getId(), createdFilm2.get().getId());
 
     }
 
