@@ -234,11 +234,11 @@ public class FilmorateApplicationTests {
         userInsertDto.setName("name3");
         userInsertDto.setBirthday(LocalDate.now().minusDays(1));
 
-        Optional<User> createdUser_3 = userStorage.addUser(userInsertDto);
+        Optional<User> createdUser3 = userStorage.addUser(userInsertDto);
 
         userStorage.addFriend(createdUser1.get().getId(), createdUser2.get().getId());
-        userStorage.addFriend(createdUser1.get().getId(), createdUser_3.get().getId());
-        userStorage.removeFriend(createdUser1.get().getId(), createdUser_3.get().getId());
+        userStorage.addFriend(createdUser1.get().getId(), createdUser3.get().getId());
+        userStorage.removeFriend(createdUser1.get().getId(), createdUser3.get().getId());
 
         Collection<Long> friends = userStorage.findUserFriends(createdUser1.get().getId());
 
@@ -509,7 +509,7 @@ public class FilmorateApplicationTests {
         filmInsertDto.setDuration(3);
         filmInsertDto.setMpa(ratingStorage.findRatingById(3L).get());
 
-        Optional<Film> createdFilm_3 = filmStorage.addFilm(filmInsertDto);
+        Optional<Film> createdFilm3 = filmStorage.addFilm(filmInsertDto);
 
         UserInsertDto userInsertDto = new UserInsertDto();
         userInsertDto.setEmail("test1@mail.ru");
@@ -533,7 +533,7 @@ public class FilmorateApplicationTests {
         filmStorage.saveFilmLikes(createdFilm2.get().getId(), createdUser1.get().getId());
         filmStorage.saveFilmLikes(createdFilm2.get().getId(), createdUser2.get().getId());
 
-        filmStorage.saveFilmLikes(createdFilm_3.get().getId(), createdUser2.get().getId());
+        filmStorage.saveFilmLikes(createdFilm3.get().getId(), createdUser2.get().getId());
 
         Collection<Film> films = filmStorage.findPopularFilms(2);
 
