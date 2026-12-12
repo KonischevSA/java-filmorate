@@ -579,5 +579,6 @@ public class FilmorateApplicationTests {
                 .hasSize(6)
                 .extracting(Genre::getName)
                 .containsExactlyInAnyOrder("Комедия", "Драма", "Мультфильм", "Триллер", "Документальный", "Боевик");
+
     }
 }
